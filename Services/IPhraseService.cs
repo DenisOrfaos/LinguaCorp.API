@@ -13,5 +13,9 @@ namespace LinguaCorp.API.Services
 
         public bool DeletePhrase(int id);
 
+        List<Phrase> GetPhrasesByLanguage(string language);
+
+        List<Phrase> CreateMultiplePhrases(List<Phrase> phrases);
+
     }
 }

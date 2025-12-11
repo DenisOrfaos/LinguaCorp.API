@@ -261,5 +261,49 @@ namespace LinguaCorp.API.Controllers
             return NoContent();
         }
 
+        [HttpGet("language/{languageCode}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public IActionResult GetPhrasesByLanguage(string languageCode, [FromHeader(Name = "X-API-KEY")] string apiKey)
+        {
+            var configuredKey = _configuration["ApiSettings:ApiKey"];
+            if (apiKey != configuredKey)
+                return Unauthorized("Invalid API key.");
+
+            if (string.IsNullOrWhiteSpace(languageCode) || languageCode.Length != 2)
+                return BadRequest("Language must be a 2-letter ISO code.");
+
+            var phrases = _phraseService.GetPhrasesByLanguage(languageCode);
+
+            if (!phrases.Any())
+                return NotFound($"No phrases found for language '{languageCode}'.");
+
+            return Ok(phrases);
+        }
+
+
+        [HttpPost("bulk")]
+        public IActionResult CreateMultiple([FromBody] List<Phrase> phrases,
+        [FromHeader(Name = "X-API-KEY")] string apiKey)
+        {
+            var configuredKey = _configuration["ApiSettings:ApiKey"];
+            if (apiKey != configuredKey)
+                return Unauthorized("Invalid API key.");
+
+            if (phrases == null || !phrases.Any())
+                return BadRequest("The list of phrases cannot be empty.");
+
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            var created = _phraseService.CreateMultiplePhrases(phrases);
+
+            return Ok(created);
+        }
+
     }
 }

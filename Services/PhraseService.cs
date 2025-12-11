@@ -84,5 +84,23 @@ namespace LinguaCorp.API.Services
             return true;
         }
 
+        public List<Phrase> GetPhrasesByLanguage(string language)
+        {
+            return _phrases
+                .Where(p => p.Language.Equals(language, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+
+        public List<Phrase> CreateMultiplePhrases(List<Phrase> phrases)
+        {
+            foreach (var phrase in phrases)
+            {
+                phrase.Id = _phrases.Any() ? _phrases.Max(p => p.Id) + 1 : 1;
+                _phrases.Add(phrase);
+            }
+
+            return phrases;
+        }
+
     }
 }
